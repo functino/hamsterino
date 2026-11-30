@@ -113,7 +113,7 @@ const TX={
   easy:'Gemütlich',norm:'Klassisch',h1:'Irgendwo tippen zum Laufen',h2:'Leertaste auf der Tastatur',h3:'Schneebälle oder den Griesgram antippen',
   wH:'#1 Victory Royale',wP:'Frohe Weihnachten! Die Hütte leuchtet. Hamsterino hat sich ein langes Nickerchen verdient.',again:'Nochmal droppen',menu:'Menü',
   time:'Zeit',seeds:'Zuckerstangen',stopped:'Schneebälle eliminiert',hits:'Treffer',best:'Bestzeit',newBest:'Neue Bestzeit',
-  c:{start:'Wo landen wir? Im Laufrad! Tippen im Takt',go:'Nicht campen! Tippen zum Laufen',fast:'Langsam, zu schnell',back:'Weiterlaufen',wee:'Gebuggt! Respawn …',tired:'Schild leer! Schnapp dir eine Zuckerstange',seedF:'Zuckerstange vorne, etwas schneller',seedB:'Zuckerstange hinten, etwas langsamer',great:'Sweat-Modus aktiviert',good:'Noch etwas mehr',daze:'Vom Dach gesniped! Weiter geht’s',sleep:'Hamsterino ist AFK. Tippen zum Wecken!',storm:'Der Sturm zieht auf! Schneller laufen',raven:'Incoming! Schneeball antippen',shoo:'Griesgram hat rage-gequittet'},
+  c:{start:'Wo landen wir? Im Laufrad! Tippen im Takt',go:'Nicht campen! Tippen zum Laufen',fast:'Langsam, zu schnell',back:'Weiterlaufen, sonst fliegst du raus!',wee:'Gebuggt! Respawn …',tired:'Schild leer! Schnapp dir eine Zuckerstange',seedF:'Zuckerstange vorne, etwas schneller',seedB:'Zuckerstange hinten, etwas langsamer',great:'Sweat-Modus aktiviert',good:'Noch etwas mehr',daze:'Vom Dach gesniped! Weiter geht’s',sleep:'Hamsterino ist AFK. Tippen zum Wecken!',storm:'Der Sturm zieht auf! Schneller laufen',raven:'Incoming! Schneeball antippen',shoo:'Griesgram hat rage-gequittet'},
   sign:'Frohe Weihnachten',lv:['Fenster','Dachlichter','Baumlichter','Der Stern','Volle Weihnacht']}};
 const store={get(k,d){try{const v=localStorage.getItem('hpc2_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('hpc2_'+k,JSON.stringify(v))}catch(e){}}};
 const lang='de';
@@ -126,8 +126,8 @@ const LAY={
  land:{W:1000,H:620,wheel:[1,0,0],house:[1,0,0],coach:[265,112],moon:[905,78],plug:[602,GY-34],hz:385,port:false},
  port:{W:620,H:1000,wheel:[1.12,-65,349],house:[.9,-392,25],coach:[300,500],moon:[520,92],plug:[858,GY-34],hz:430,port:true}};
 let L=LAY.land;
-const DIFF={easy:{imp:3.2,band:[-.15,.5],tau:.8,grav:2.1,hi:1.6,lo:-1.6,drain:.005,cheer:.9,seedTol:.24,fmax:14,lead:3.5,rav0:16,ravGap:[15,20],balls:[1,2],ballT:2.7,throwGap:2,sulk:8},
- normal:{imp:3.0,band:[-.2,.85],tau:.8,grav:1.6,hi:1.35,lo:-1.45,drain:.007,cheer:1,seedTol:.2,rav0:11,ravGap:[9,14],balls:[2,3],ballT:2.0,throwGap:1.5,sulk:6}};
+const DIFF={easy:{imp:3.2,inertia:.15,carry:.75,band:[-.15,.5],tau:.8,grav:2.1,hi:1.6,lo:-1.6,drain:.005,cheer:.9,seedTol:.24,fmax:14,lead:3.5,rav0:16,ravGap:[15,20],balls:[1,2],ballT:2.7,throwGap:2,sulk:8},
+ normal:{imp:3.0,inertia:.15,carry:.75,band:[-.4,.85],tau:.8,grav:1.6,hi:1.35,lo:-1.45,drain:.007,cheer:1,seedTol:.2,rav0:11,ravGap:[9,14],balls:[2,3],ballT:2.0,throwGap:1.5,sulk:6}};
 const TH=[.15,.35,.55,.75,.92];
 const TAU2=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a),ease=t=>t<.5?2*t*t:1-(-2*t+2)**2/2;
 const BULB=['#ffd98a','#ffb35c','#e0604c','#fff0c8','#8cc79b'];
@@ -226,10 +226,10 @@ function update(dt){
  else if(S.daze>0){S.daze-=dt;S.f=0;S.w*=Math.exp(-dt*.9);S.a-=S.a*Math.min(1,dt*5)}
  else{
   S.f*=Math.exp(-dt/P.tau);
-  const dw=(S.f-S.w)*1.2-.12*S.w-Math.max(0,S.w-9.5)*4;S.w=Math.max(0,S.w+dw*dt);
-  const df=S.f-S.w;S.pa=S.a;S.a+=(df*(df>0?.5:.3)-Math.sin(S.a)*P.grav)*dt;
+  const dw=(S.f-S.w)*(S.f>S.w?1.2:P.inertia)-.12*S.w-Math.max(0,S.w-9.5)*4;S.w=Math.max(0,S.w+dw*dt);
+  const df=S.f-S.w;S.pa=S.a;S.a+=(df*(df>0?.5:P.carry)-Math.sin(S.a)*P.grav)*dt;
   if(S.t-S.lastStep<.35)S.phase+=dt*(6+S.w*1.6);
-  if(S.a>P.hi||S.a<P.lo){S.tumble=1.35;S.ta=S.a;S.tumbles++;{const hh=hamScreen();toast('tumble',hh.x,hh.y-40);kf('Hamsterino: Fall-Schaden')}S.w*=.55;S.f=0;if(sndOn)SFX.tumble();const h=hamScreen();burst(h.x,h.y,10,'#f6ead6')}
+  if(S.a>P.hi||S.a<P.lo){S.tumble=1.35;S.ta=S.a;S.tumbles++;{const hh=hamScreen();if(S.ta<0){toast('tumble',hh.x,hh.y-40,pick(['Rückwärtssalto!','Backflip!','Rausgeflogen!']));kf('Hamsterino: Rückwärtssalto')}else{toast('tumble',hh.x,hh.y-40);kf('Hamsterino: Fall-Schaden')}}S.w*=.55;S.f=0;if(sndOn)SFX.tumble();const h=hamScreen();burst(h.x,h.y,10,'#f6ead6')}
  }
  const dphi=S.w*dt*.55;S.phi+=dphi;S.creak+=dphi;if(S.creak>Math.PI){S.creak=0;if(sndOn&&S.w>.6)SFX.creak()}
  S.stam=Math.min(1,S.stam+(S.t-S.lastStep>.6?.06:.008)*dt);
