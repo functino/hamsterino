@@ -367,14 +367,14 @@ function win(){S.mode='win';S.winT=0;S.balls.length=0;S.flash=1;S.fwT=.3;toasts.
  setTimeout(()=>{if(S.mode!=='win')return;$('winOv').hidden=false;$('againBtn').focus({preventScroll:true});for(let i=1;i<=st;i++)setTimeout(()=>{if(sndOn)bell([784,988,1319][i-1],now(),.1,1.4)},(.35+i*.3)*1000+150);
   setTimeout(()=>{const bar=$('wXP').querySelector('.xb i'),I=lvInfo(META.xp);if(!bar)return;if(L1>L0){bar.style.width='100%';if(sndOn)SFX.level(5);setTimeout(()=>{const ex=[...$('wXP').querySelectorAll('.nx,.up')].slice(1).map(e=>e.outerHTML).join('');$('wXP').innerHTML=passHTML(META.xp,ex);const b2=$('wXP').querySelector('.xb i'),wv=b2.style.width;b2.style.transition='none';b2.style.width='0';requestAnimationFrame(()=>requestAnimationFrame(()=>{b2.style.transition='';b2.style.width=wv}))},1300)}else{bar.style.width=(I.into/I.need*100).toFixed(1)+'%';$('wXP').querySelector('.top span:last-child').textContent=`${fmtN(I.into)} / ${fmtN(I.need)} XP`}},1400)},4300)}
 // ---- village on the horizon ----
-const VIL=[[.03,1.1,0],[.09,.8,0],[.16,1.3,1],[.24,.9,0],[.31,1.15,0],[.38,.75,0],[.45,1.05,2],[.52,.85,0],[.6,1.2,0],[.67,.8,0],[.74,1,0],[.81,1.3,1],[.88,.85,0],[.95,1.1,0]].map(([fx,s,k],i)=>({fx,s,k,th:.5+((i*7)%14)/14*.45,lit:false,on:0}));
+const VIL=[[.03,1.1,0],[.09,.8,0],[.16,1.3,1],[.24,.9,0],[.31,1.15,0],[.38,.75,0],[.45,1.05,2],[.52,.85,0],[.6,1.2,0],[.67,.8,0],[.74,1,0],[.81,1.3,1],[.88,.85,0],[.95,1.1,0]].map(([fx,s,k],i)=>({fx,s,k,th:.06+((i*7)%14)/14*.62,lit:false,on:0}));
 function vPos(v,W,hz){return{x:v.fx*W,y:hz+26+Math.sin(v.fx*9)*5,s:v.s*(L.port?.9:1.15)}}
 function villageBodies(W,hz){for(const v of VIL){const{x,y,s}=vPos(v,W,hz),w=22*s,h=14*s;ctx.fillStyle='#1a1850';
  if(v.k===2){ctx.fillRect(x+w*.35,y-h-16*s,w*.3,16*s);ctx.beginPath();ctx.moveTo(x+w*.3,y-h-16*s);ctx.lineTo(x+w*.5,y-h-30*s);ctx.lineTo(x+w*.7,y-h-16*s);ctx.fill()}
  ctx.fillRect(x,y-h,w,h);ctx.beginPath();ctx.moveTo(x-3*s,y-h);ctx.lineTo(x+w/2,y-h-11*s);ctx.lineTo(x+w+3*s,y-h);ctx.fill();
  ctx.fillStyle='#cfd4f5';ctx.globalAlpha=.55;ctx.beginPath();ctx.moveTo(x-3*s,y-h);ctx.lineTo(x+w/2,y-h-11*s);ctx.lineTo(x+w+3*s,y-h);ctx.lineTo(x+w/2,y-h-7*s);ctx.fill();ctx.globalAlpha=1}}
-function villageLights(W,hz){const win=S.mode==='win';for(const v of VIL){const want=win||(S.mode==='play'&&S.pd>=v.th)||(S.mode==='title'&&v.th<.2);
-  if(want&&!v.lit&&S.mode==='play'&&sndOn&&AU.c)bell(1568+v.s*200,now(),.025,.5);v.lit=want;v.on+=(want?1:-1)*.08;v.on=clamp(v.on,0,1);if(v.on<=0)continue;
+function villageLights(W,hz){const win=S.mode==='win';for(const v of VIL){const want=win||(S.mode==='play'&&S.cheer>=v.th);
+  if(want&&!v.lit&&S.mode==='play'&&sndOn&&AU.c)bell(1568+v.s*200,now(),.025,.5);v.lit=want;v.on+=(want?1:-1)*.025;v.on=clamp(v.on,0,1);if(v.on<=0)continue;
   const{x,y,s}=vPos(v,W,hz),w=22*s,h=14*s;ctx.globalAlpha=v.on;glow(x+w/2,y-h/2,26*s,'#ffcf7a',.45);ctx.fillStyle='#ffd98a';
   ctx.fillRect(x+4*s,y-h+4*s,4.5*s,4.5*s);ctx.fillRect(x+w-8.5*s,y-h+4*s,4.5*s,4.5*s);if(v.k===2){ctx.fillRect(x+w*.44,y-h-12*s,w*.12,5*s)}
   {const n=7,px=[],tw=v.k===1?3:1.6;for(let i=0;i<n;i++){const u=i/(n-1);px.push(u<.5?[x-3*s+u*2*(w/2+3*s),y-h-u*2*11*s+1]:[x+w/2+(u-.5)*2*(w/2+3*s),y-h-11*s+(u-.5)*2*11*s+1])}
@@ -382,6 +382,15 @@ function villageLights(W,hz){const win=S.mode==='win';for(const v of VIL){const 
    px.forEach(([a,b],i)=>{const on=Math.sin(S.t*tw+i*1.9+v.fx*20)>-.4;ctx.fillStyle=on?BULB[(i+(v.k===1?Math.floor(S.t*3):0))%5]:'#4a4d5e';if(on)glow(a,b,4*s,BULB[i%5],.5);circ(a,b,1.3*s);ctx.fill()});
    if(v.k===1){for(let i=0;i<5;i++){ctx.fillStyle=BULB[(i+Math.floor(S.t*3))%5];circ(x+i*w/4,y-1.5*s,1.2*s);ctx.fill()}}}
   ctx.globalAlpha=1}}
+// ---- tiny houses on the far mountains (light up late) ----
+const FAR=Array.from({length:14},(_,i)=>({seg:i%6,u:.18+((i*5)%7)/7*.55,side:i%2,s:.42+((i*3)%4)*.06,th:.45+((i*11)%14)/14*.5,on:0}));
+function farPos(f,W,hz){const sx=f.seg*W/6+(f.side?W/12:0),px=f.seg*W/6+W/12,py=hz-60-(((f.seg*W/6)*7)%50),vx=f.side?(f.seg+1)*W/6:f.seg*W/6,vy=hz-18,x=vx+(px-vx)*f.u,y=vy+(py-vy)*f.u+5;return{x,y,s:f.s*(L.port?.9:1.1)}}
+function farHouses(W,hz){const win=S.mode==='win';for(const f of FAR){const{x,y,s}=farPos(f,W,hz),w=16*s,h=10*s;ctx.fillStyle='#1d1958';ctx.fillRect(x-w/2,y-h,w,h);ctx.beginPath();ctx.moveTo(x-w/2-2*s,y-h);ctx.lineTo(x,y-h-8*s);ctx.lineTo(x+w/2+2*s,y-h);ctx.fill();
+ ctx.fillStyle='#cfd4f5';ctx.globalAlpha=.5;ctx.beginPath();ctx.moveTo(x-w/2-2*s,y-h);ctx.lineTo(x,y-h-8*s);ctx.lineTo(x+w/2+2*s,y-h);ctx.lineTo(x,y-h-5*s);ctx.fill();ctx.globalAlpha=1;
+ const want=win||(S.mode==='play'&&S.cheer>=f.th);f.on=clamp(f.on+(want?1:-1)*.02,0,1);if(f.on<=0)continue;
+ ctx.globalAlpha=f.on;glow(x,y-h/2,22*s,'#ffcf7a',.5);ctx.fillStyle='#ffd98a';ctx.fillRect(x-w/2+3*s,y-h+3*s,4*s,4*s);ctx.fillRect(x+w/2-7*s,y-h+3*s,4*s,4*s);
+ for(let i=0;i<5;i++){const u=i/4,bx=x-w/2-2*s+u*(w+4*s),by=y-h-(u<.5?u*2:(1-u)*2)*8*s+1;ctx.fillStyle=Math.sin(S.t*2+i*2+f.seg)>-.3?BULB[i%5]:'#4a4d5e';circ(bx,by,1.1*s+.3);ctx.fill()}
+ ctx.globalAlpha=1}}
 // ---- celebration ----
 const CONF=['#ffe14d','#3ab4ff','#ff4d6d','#7dff8f','#c06cff','#ffffff','#ff9d1a'],conf=[],rockets=[],sparks=[];
 function confettiBurst(n,fromTop=true){for(let i=0;i<n;i++)conf.push(fromTop?{x:rnd(0,L.W),y:rnd(-L.H*.7,-10),vx:rnd(-30,30),vy:rnd(70,170),r:rnd(0,TAU2),vr:rnd(-8,8),w:rnd(7,12),h:rnd(4,7),c:pick(CONF),ph:rnd(0,TAU2)}:
@@ -414,6 +423,7 @@ function sky(){
  // mountains
  ctx.fillStyle='#2a2470';ctx.beginPath();ctx.moveTo(0,hz);for(let x=0;x<=W;x+=W/6){ctx.lineTo(x,hz-18);ctx.lineTo(x+W/12,hz-60-((x*7)%50))}ctx.lineTo(W,hz+20);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
  ctx.fillStyle='#c9d5e6';ctx.globalAlpha=.25;ctx.beginPath();for(let x=0;x<=W;x+=W/6){ctx.moveTo(x+W/12-16,hz-36-((x*7)%50));ctx.lineTo(x+W/12,hz-60-((x*7)%50));ctx.lineTo(x+W/12+16,hz-36-((x*7)%50))}ctx.fill();ctx.globalAlpha=1;
+ farHouses(W,hz);
  ctx.fillStyle='#332a80';ctx.beginPath();ctx.moveTo(0,hz+30);ctx.bezierCurveTo(W*.25,hz-10,W*.5,hz+40,W*.7,hz+12);ctx.bezierCurveTo(W*.85,hz-4,W*.95,hz+20,W,hz+10);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
  villageBodies(W,hz);villageLights(W,hz);
 }
@@ -436,6 +446,7 @@ function lights(){const A=[],lv=S.level,pd=S.pd,hs=L.house[0],ws=L.wheel[0];
  if(lv>=5)Hh(730,400,280,.55);
  if(pd>.04)for(let k=0;k<8;k++){const c=cableDot(k);A.push([c.x,c.y,26,.6*pd])}
  for(const b of S.balls)A.push([b.x,b.y,40,.5]);
+ for(const f of FAR)if(f.on>0){const{x,y,s}=farPos(f,L.W,L.hz);A.push([x,y-5*s,26*s,.9*f.on])}
  for(const v of VIL)if(v.on>0){const{x,y,s}=vPos(v,L.W,L.hz);A.push([x+11*s,y-7*s,30*s,.95*v.on])}
  return A}
 function darkness(dt){
