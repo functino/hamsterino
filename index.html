@@ -287,6 +287,19 @@ function win(){S.mode='win';S.winT=0;S.balls.length=0;S.flash=1;S.fwT=.3;toasts.
  $('wBest').textContent=(nb?(best==null?'Neue Bestzeit!':`Neue Bestzeit! ${f1(best-time)} s schneller als vorher.`):`Bestzeit: ${f1(best)} s. Nur ${f1(time-best)} s langsamer – schaffst du es schneller?`)+(st<3?` Unter ${st===2?21:26} s gibt es ${st+1} Sterne.`:'');
  $('againBtn').textContent=nb?'Nochmal droppen':'Revanche droppen';
  setTimeout(()=>{if(S.mode==='win'){$('winOv').hidden=false;$('againBtn').focus({preventScroll:true});for(let i=1;i<=st;i++)setTimeout(()=>{if(sndOn)bell([784,988,1319][i-1],now(),.1,1.4)},(.35+i*.3)*1000+150)}},4300)}
+// ---- village on the horizon ----
+const VIL=[[.03,1.1,0],[.09,.8,0],[.16,1.3,1],[.24,.9,0],[.31,1.15,0],[.38,.75,0],[.45,1.05,2],[.52,.85,0],[.6,1.2,0],[.67,.8,0],[.74,1,0],[.81,1.3,1],[.88,.85,0],[.95,1.1,0]].map(([fx,s,k],i)=>({fx,s,k,th:.08+((i*7)%14)/14*.86,lit:false,on:0}));
+function vPos(v,W,hz){return{x:v.fx*W,y:hz+26+Math.sin(v.fx*9)*5,s:v.s*(L.port?.9:1.15)}}
+function villageBodies(W,hz){for(const v of VIL){const{x,y,s}=vPos(v,W,hz),w=22*s,h=14*s;ctx.fillStyle='#1a1850';
+ if(v.k===2){ctx.fillRect(x+w*.35,y-h-16*s,w*.3,16*s);ctx.beginPath();ctx.moveTo(x+w*.3,y-h-16*s);ctx.lineTo(x+w*.5,y-h-30*s);ctx.lineTo(x+w*.7,y-h-16*s);ctx.fill()}
+ ctx.fillRect(x,y-h,w,h);ctx.beginPath();ctx.moveTo(x-3*s,y-h);ctx.lineTo(x+w/2,y-h-11*s);ctx.lineTo(x+w+3*s,y-h);ctx.fill();
+ ctx.fillStyle='#cfd4f5';ctx.globalAlpha=.55;ctx.beginPath();ctx.moveTo(x-3*s,y-h);ctx.lineTo(x+w/2,y-h-11*s);ctx.lineTo(x+w+3*s,y-h);ctx.lineTo(x+w/2,y-h-7*s);ctx.fill();ctx.globalAlpha=1}}
+function villageLights(W,hz){const win=S.mode==='win';for(const v of VIL){const want=win||(S.mode==='play'&&S.pd>=v.th)||(S.mode==='title'&&v.th<.2);
+  if(want&&!v.lit&&S.mode==='play'&&sndOn&&AU.c)bell(1568+v.s*200,now(),.025,.5);v.lit=want;v.on+=(want?1:-1)*.08;v.on=clamp(v.on,0,1);if(v.on<=0)continue;
+  const{x,y,s}=vPos(v,W,hz),w=22*s,h=14*s;ctx.globalAlpha=v.on;glow(x+w/2,y-h/2,26*s,'#ffcf7a',.45);ctx.fillStyle='#ffd98a';
+  ctx.fillRect(x+4*s,y-h+4*s,4.5*s,4.5*s);ctx.fillRect(x+w-8.5*s,y-h+4*s,4.5*s,4.5*s);if(v.k===2){ctx.fillRect(x+w*.44,y-h-12*s,w*.12,5*s)}
+  if(v.k===1&&(S.level>=4||win)){for(let i=0;i<5;i++){ctx.fillStyle=BULB[(i+Math.floor(S.t*3))%5];circ(x-2*s+i*(w+4*s)/4,y-h+1,1.5*s);ctx.fill()}}
+  ctx.globalAlpha=1}}
 // ---- celebration ----
 const CONF=['#ffe14d','#3ab4ff','#ff4d6d','#7dff8f','#c06cff','#ffffff','#ff9d1a'],conf=[],rockets=[],sparks=[];
 function confettiBurst(n,fromTop=true){for(let i=0;i<n;i++)conf.push(fromTop?{x:rnd(0,L.W),y:rnd(-L.H*.7,-10),vx:rnd(-30,30),vy:rnd(70,170),r:rnd(0,TAU2),vr:rnd(-8,8),w:rnd(7,12),h:rnd(4,7),c:pick(CONF),ph:rnd(0,TAU2)}:
@@ -320,12 +333,12 @@ function sky(){
  ctx.fillStyle='#2a2470';ctx.beginPath();ctx.moveTo(0,hz);for(let x=0;x<=W;x+=W/6){ctx.lineTo(x,hz-18);ctx.lineTo(x+W/12,hz-60-((x*7)%50))}ctx.lineTo(W,hz+20);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
  ctx.fillStyle='#c9d5e6';ctx.globalAlpha=.25;ctx.beginPath();for(let x=0;x<=W;x+=W/6){ctx.moveTo(x+W/12-16,hz-36-((x*7)%50));ctx.lineTo(x+W/12,hz-60-((x*7)%50));ctx.lineTo(x+W/12+16,hz-36-((x*7)%50))}ctx.fill();ctx.globalAlpha=1;
  ctx.fillStyle='#332a80';ctx.beginPath();ctx.moveTo(0,hz+30);ctx.bezierCurveTo(W*.25,hz-10,W*.5,hz+40,W*.7,hz+12);ctx.bezierCurveTo(W*.85,hz-4,W*.95,hz+20,W,hz+10);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
- for(const [fx,s] of[[.12,1],[.47,.8],[.53,.9],[.06,.7],[.3,.6]]){const x=fx*W,y=hz+24-s*4;ctx.fillStyle='#16213a';ctx.fillRect(x,y-12*s,20*s,12*s);ctx.beginPath();ctx.moveTo(x-3*s,y-12*s);ctx.lineTo(x+10*s,y-22*s);ctx.lineTo(x+23*s,y-12*s);ctx.fill();ctx.fillStyle='#f0b45a';ctx.fillRect(x+7*s,y-8*s,4*s,4*s)}
+ villageBodies(W,hz);villageLights(W,hz);
 }
 function skyTop(){const W=L.W,hz=L.hz;
  for(const s of stars){const sx=s.x*W/1000,sy=s.y*hz/520;if(sy>hz-80)continue;ctx.globalAlpha=.3+.6*Math.abs(Math.sin(S.t*.9+s.p));ctx.fillStyle='#fff8e8';circ(sx,sy,s.r);ctx.fill()}ctx.globalAlpha=1;
  const [mx,my]=L.moon;glow(mx,my,110,'#f6ecd0',.16);ctx.fillStyle='#e9e2cc';circ(mx,my,32);ctx.fill();ctx.fillStyle='#d3c8aa';circ(mx-11,my-8,6);ctx.fill();circ(mx+9,my+11,4.5);ctx.fill();
- for(const [fx,sc] of[[.12,1],[.47,.8],[.53,.9],[.06,.7],[.3,.6]]){const x=fx*W,y=hz+24-sc*4;ctx.fillStyle='#f0b45a';ctx.fillRect(x+7*sc,y-8*sc,4*sc,4*sc)}
+
  if(S.mode==='win')sleigh()}
 function lights(){const A=[],lv=S.level,pd=S.pd,hs=L.house[0],ws=L.wheel[0];
  const Hh=(x,y,r,s)=>{const p=TS('house',x,y);A.push([p.x,p.y,r*hs,s])},Wh=(x,y,r,s)=>{const p=TS('wheel',x,y);A.push([p.x,p.y,r*ws,s])};
@@ -341,6 +354,7 @@ function lights(){const A=[],lv=S.level,pd=S.pd,hs=L.house[0],ws=L.wheel[0];
  if(lv>=5)Hh(730,400,280,.55);
  if(pd>.04)for(let k=0;k<8;k++){const c=cableDot(k);A.push([c.x,c.y,26,.6*pd])}
  for(const b of S.balls)A.push([b.x,b.y,40,.5]);
+ for(const v of VIL)if(v.on>0){const{x,y,s}=vPos(v,L.W,L.hz);A.push([x+11*s,y-7*s,30*s,.95*v.on])}
  return A}
 function darkness(dt){
  const target=S.mode==='title'||S.mode==='drop'?.6:S.mode==='win'?.1:.9-.78*S.pd;DARK+=(target-DARK)*Math.min(1,dt*2.5);
@@ -612,7 +626,7 @@ function draw(dt){
  G('wheel');lamppost();wheelBack();gauge();seed();hamster();wheelFront();ctx.restore();
  darkness(dt);skyTop();
  if(S.mode==='drop'){const st=dropState();if(st.sx<L.W+250)sleighAt(st.sx,st.sy,L.port?1:1.2,S.dropT);if(!st.h){/* hamster rides in the sleigh */const sc=L.port?1:1.2;hamster({x:st.sx+(-8)*sc,y:st.sy-12*sc,rot:0,s:.45*sc/1.0,open:0})}else hamster({x:st.h.x,y:st.h.y,rot:st.h.rot,s:L.wheel[0]*(st.h.u<.1?.9:1),open:st.h.open})}
- G('house');banner();pops();ctx.restore();
+ G('house');pops();ctx.restore();
  balls();particles();drawToasts(dt);coach();snow(dt);vignette();celebDraw();timer(dt);
 }
 // ================= HUD / LOOP =================
