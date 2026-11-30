@@ -83,7 +83,7 @@ kbd{font:400 12px "Lilita One",sans-serif;background:#ffe14d;color:#1a1a40;borde
           <h2 id="tH">Light up the cabin</h2>
           <p id="tP1">Hamsterino's wheel powers the cabin. Keep a steady rhythm and the Christmas lights come on, one by one.</p>
           <p id="tP2"></p>
-          <div class="btns"><button class="btn" id="easyBtn">Gemütlich</button><button class="btn go" id="normBtn">Klassisch</button></div><p id="bestLine" style="color:#f3c979;font-weight:700"></p>
+          <div class="btns"><button class="btn go" id="normBtn">Klassisch</button></div><p id="bestLine" style="color:#f3c979;font-weight:700"></p>
         </div>
       </div>
       <div class="over" id="winOv" hidden>
@@ -604,9 +604,9 @@ requestAnimationFrame(frame);
 document.addEventListener('visibilitychange',()=>{paused=document.hidden;last=performance.now();if(AU.c){paused?AU.c.suspend().catch(()=>{}):AU.c.resume().catch(()=>{})}});
 // ================= INPUT =================
 function start(d){audio();if(sndOn){SFX.ui();SFX.jingle(.1)}reset(d);S.mode='drop';S.dropT=0;parts.length=0;$('titleOv').hidden=true;$('winOv').hidden=true;stage.focus({preventScroll:true})}
-$('easyBtn').onclick=()=>start('easy');$('normBtn').onclick=()=>start('normal');
+$('normBtn').onclick=()=>start('normal');
 $('againBtn').onclick=()=>start(S.diff);
-function bestLine(){const e=store.get('best_easy',null),n=store.get('best_normal',null),f=v=>v.toFixed(1).replace('.',',')+' s',a=[];if(e!=null)a.push('Gemütlich: '+f(e));if(n!=null)a.push('Klassisch: '+f(n));$('bestLine').textContent=a.length?'Bestzeiten · '+a.join(' · '):''}
+function bestLine(){const n=store.get('best_normal',null);$('bestLine').textContent=n!=null?'Bestzeit · '+n.toFixed(1).replace('.',',')+' s':''}
 $('menuBtn').onclick=()=>{$('winOv').hidden=true;$('titleOv').hidden=false;reset(S.diff);S.mode='title';bestLine()};
 function tapAt(x,y,rad){
  let bi=-1,bd=1e9;S.balls.forEach((b,i)=>{const d=Math.hypot(b.x-x,b.y-y);if(d<rad&&d<bd){bd=d;bi=i}});
@@ -630,7 +630,7 @@ addEventListener('keydown',e=>{
 function applyLang(){const t=TX[lang];document.documentElement.lang=lang;$('ttl').innerHTML=t.ttl;
  for(const k of['lPow','lSta','tH','tP1','tP2','wH','wP','h1','h3'])$(k).textContent=t[k];
  $('h2').innerHTML=t.h2.replace(/^(Space|Leertaste)/,'<kbd>$1</kbd>');
- $('easyBtn').textContent=t.easy;$('normBtn').textContent=t.norm;$('againBtn').textContent=t.again;$('menuBtn').textContent=t.menu;
+ $('normBtn').textContent='Abspringen';$('againBtn').textContent=t.again;$('menuBtn').textContent=t.menu;
  $('sndBtn').textContent=t.snd;$('musBtn').textContent=t.mus;document.title=t.ttl.replace(/<[^>]+>/g,'')}
 function xpLabel(){$('lChe').textContent=innerWidth<600?'XP':TX[lang].lChe}
 addEventListener('resize',xpLabel);
