@@ -281,7 +281,7 @@ function run(){
  else if(iv>.55)resetCombo();
  if(sndOn)SFX.step();
 }
-function dropPlan(){const hp=TS('wheel',WC.x,WC.y+RI-2),v=(L.W+340)/2.8,sy=(L.port?150:74)+(L.oy||0)*.5,tj=Math.max(.5,(hp.x-30+170)/v);return{hp,v,sy,tj,FT:2.3}}
+function dropPlan(){const hp=TS('wheel',WC.x,WC.y+RI-2),v=(L.W+340)/4.2,sy=(L.port?150:74)+(L.oy||0)*.5,tj=Math.max(.5,(hp.x-30+170)/v);return{hp,v,sy,tj,FT:2.3}}
 function dropState(){const D=dropPlan(),t=S.dropT,sx=-170+t*D.v;let h=null;
  if(t>=D.tj){const u=Math.min(1,(t-D.tj)/D.FT),xs=-170+D.tj*D.v,ys=D.sy+10,sw=Math.sin(u*Math.PI*2.5)*(1-u);
   h={x:xs+(D.hp.x-xs)*u+sw*26,y:ys+(D.hp.y-ys)*(1-(1-u)**1.7),rot:sw*.3,open:clamp((u-.1)/.12,0,1),u}}
