@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hamster-Power Weihnachten</title>
+<title>Hamsterino</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
@@ -102,7 +102,7 @@ kbd{font:400 12px "Lilita One",sans-serif;background:#ffe14d;color:#1a1a40;borde
   </div>
   <div class="over" id="titleOv">
     <div class="card">
-      <div class="kicker">Hamster-Power Weihnachten</div>
+      <div class="kicker">Hamsterino</div>
       <h2 id="tH">Bereit zum Absprung?</h2>
       <p id="tP1"></p>
       <div id="pass" class="pass"></div>
@@ -789,7 +789,7 @@ addEventListener('keydown',e=>{
 // ================= LANGUAGE / SOUND =================
 function applyLang(){const t=TX[lang];document.documentElement.lang=lang;
  for(const k of['lPow','lSta','tH','tP1','wH','wP'])$(k).textContent=t[k];
- $('normBtn').textContent='Abspringen';$('againBtn').textContent=t.again;$('menuBtn').textContent=t.menu;document.title='Hamster-Power Weihnachten'}
+ $('normBtn').textContent='Abspringen';$('againBtn').textContent=t.again;$('menuBtn').textContent=t.menu;document.title='Hamsterino'}
 function xpLabel(){$('lChe').textContent=innerWidth<600?'XP':TX[lang].lChe}
 addEventListener('resize',xpLabel);
 function applySound(){}

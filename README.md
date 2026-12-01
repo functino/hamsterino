@@ -1,4 +1,4 @@
-# Hamster-Power Weihnachten
+# Hamsterino
 
 Ein kleines Weihnachtsspiel: Hamsterino läuft im Laufrad und versorgt die Hütte mit Strom. Im gleichmäßigen Takt tippen, Zuckerstangen schnappen, die Schneebälle des Griesgrams auf dem Schornstein wegtippen – bis die ganze Hütte leuchtet.
 
