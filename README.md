@@ -1,5 +1,5 @@
-# Hamsterino
+# Hamsterino ist umgezogen
 
-Ein kleines Weihnachtsspiel: Hamsterino läuft im Laufrad und versorgt die Hütte mit Strom. Im gleichmäßigen Takt tippen, Zuckerstangen schnappen, die Schneebälle des Griesgrams auf dem Schornstein wegtippen – bis die ganze Hütte leuchtet.
+Das Spiel läuft jetzt unter **https://hamsterino.fun**, der Code liegt in [functino/hamsterino.fun](https://github.com/functino/hamsterino.fun).
 
-Eine einzige `index.html`, ohne Build-Schritt. Läuft im Browser auf Handy, Tablet und Computer.
+Dieses Repo leitet die alte GitHub-Pages-Adresse nur noch dorthin weiter.
